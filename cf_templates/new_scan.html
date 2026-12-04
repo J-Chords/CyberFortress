@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}New assessment — CyberFortress{% endblock %}
+{% block page_heading %}New assessment{% endblock %}
+{% block content %}
+<section class="page-intro">
+  <div><h2>Configure the assessment</h2><p>Choose an approved lab address and profile.</p></div>
+</section>
+<form method="post" class="form-layout">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <section class="card form-card">
+    <h3>Application and scope</h3>
+    <label>Application name<input name="app_name" value="{{ selected.app_name }}" required></label>
+    <div class="field">
+      <label for="target-url">Target URL</label>
+      <input type="url" id="target-url" name="target_url" value="{{ selected.target_url }}" required
+             list="approved-targets" aria-describedby="target-scope" autocomplete="off" spellcheck="false">
+      <datalist id="approved-targets">
+        {% for target in approved_targets %}<option value="{{ target }}">{% endfor %}
+      </datalist>
+      <small id="target-scope">Approved Security Lab addresses: {{ approved_targets|join(' or ') or 'none configured' }}.</small>
+    </div>
+    <label>Laboratory state
+      <select name="lab_state">
+        {% for value in ['vulnerable', 'corrected'] %}
+        <option value="{{ value }}" {{ 'selected' if selected.lab_state == value }}>{{ value|title }} mode</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label class="check authorisation">
+      <input type="checkbox" name="confirm_authorized" required>
+      <span>I confirm I am authorised to assess the selected lab.</span>
+    </label>
+  </section>
+  <section class="card form-card">
+    <fieldset class="profile-options">
+      <legend>Assessment profile</legend>
+      {% for value, profile in profiles.items() %}
+      <label class="radio profile-option">
+        <input type="radio" name="scan_mode" value="{{ value }}" data-stages="{{ profile[2]|join(' ') }}"
+               {{ 'checked' if selected.scan_mode == value }} required>
+        <span><b>{{ profile[0] }}</b><small>{{ profile[1] }}</small></span>
+      </label>
+      {% endfor %}
+    </fieldset>
+    <div>
+      <h4 class="stage-title">Stages</h4>
+      <ul class="profile-stages" aria-live="polite">
+      {% for id, label in stages.items() %}
+        <li data-profile-stage="{{ id }}"><span>{{ label }}</span>
+          <small data-state>{{ 'Included' if selected.scan_mode in profiles and id in profiles[selected.scan_mode][2] else 'Skipped' }}</small>
+        </li>
+      {% endfor %}
+      </ul>
+    </div>
+    <button class="button primary" type="submit">Prepare assessment</button>
+  </section>
+</form>
+{% endblock %}

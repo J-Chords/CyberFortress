@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Search Lab — CarlScan Security Lab{% endblock %}
+{% block content %}
+<div class="lab-container">
+    <div class="lab-panel">
+        <h2>Search Lab</h2>
+        <form method="GET">
+            <div class="lab-field">
+                <label for="q">Search query</label>
+                <input type="text" id="q" name="q" value="{{ query }}">
+            </div>
+            <button type="submit" class="lab-btn">Search</button>
+        </form>
+        <div class="lab-result">Results for: {{ display_query }}</div>
+        <a href="{{ url_for('home') }}" class="lab-back">← Back to Home</a>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Settings — CyberFortress{% endblock %}
+{% block page_heading %}Settings and health{% endblock %}
+{% block content %}
+<section class="page-intro">
+  <div><h2>Competition environment</h2><p>Check the local services and adjust your display preferences.</p></div>
+  <form method="post" action="{{ url_for('test_zap') }}" data-zap-test>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="button primary" type="submit">Check ZAP readiness</button>
+  </form>
+</section>
+<div class="health-grid">
+  <article class="card" data-zap-summary aria-live="polite">
+    <span class="health-dot {{ 'ok' if health.status == 'ready' }}" data-zap-dot></span>
+    <h3>ZAP</h3>
+    <strong data-zap-label>{{ health.label }}</strong>
+    <p data-zap-version>{{ 'Version ' ~ health.version if health.version else 'Version unavailable' }}</p>
+    <p data-zap-detail>{{ health.detail.message }}</p>
+  </article>
+  <article class="card"><span class="health-dot {{ 'ok' if lab_ready }}"></span>
+    <h3>Security Lab</h3><strong>{{ lab_mode|title if lab_ready else 'Offline' }}</strong><p>127.0.0.1:5001</p>
+  </article>
+  <article class="card"><span class="health-dot {{ 'ok' if db_status.status == 'ready' }}"></span>
+    <h3>Database</h3><strong>{{ db_status.status|title }}</strong><p>{{ db_status.assessments|default(0) }} assessments</p>
+  </article>
+  <article class="card"><span class="health-dot ok"></span>
+    <h3>Application</h3><strong>{{ brand.version }}</strong><p>Demo mode {{ 'enabled' if demo_mode else 'disabled' }}</p>
+  </article>
+</div>
+<div class="split-grid">
+  <form method="post" class="card form-card">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <h3>ZAP connection</h3>
+    <label>Host<input name="zap_host" value="{{ connection.host }}" required><small>127.0.0.1 or localhost</small></label>
+    <label>Port<input name="zap_port" type="number" min="1" max="65535" value="{{ connection.port }}" required></label>
+    <div class="setting-line"><span>API key</span><b>{{ 'Configured' if connection.api_key_configured else 'Not configured' }}</b></div>
+    <button class="button primary" type="submit">Save runtime connection</button>
+  </form>
+  <section class="card form-card">
+    <h3>Appearance</h3>
+    <fieldset><legend>Theme preference</legend>
+      <label class="radio"><input type="radio" name="theme" value="light" data-theme-radio> Light mode (default)</label>
+      <label class="radio"><input type="radio" name="theme" value="dark" data-theme-radio> Dark mode</label>
+      <label class="radio"><input type="radio" name="theme" value="system" data-theme-radio> System preference</label>
+    </fieldset>
+    <p>Theme preferences are saved in this browser. Reports use a white print layout.</p>
+  </section>
+</div>
+{% endblock %}

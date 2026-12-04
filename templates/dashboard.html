@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+<p class="page-lede">Security overview for {{ app_state.app_name }}. {{ latest_status }}.</p>
+
+{% if not has_live_data and not has_history_only %}
+<div class="card" style="text-align:center; padding:56px 24px;">
+    <div class="empty-icon">🛡️</div>
+    <h3 style="font-size:18px; margin-bottom:8px;">No scans have been run yet</h3>
+    <p class="text-muted" style="max-width:440px; margin:0 auto 20px; line-height:1.6;">
+        Start your first vulnerability assessment to populate this dashboard with real findings, risk scores, and reports.
+    </p>
+    <a href="{{ url_for('new_scan') }}" class="btn btn-primary">+ Start New Scan</a>
+</div>
+{% else %}
+
+<div class="kpi-grid">
+    <div class="kpi-card">
+        <div class="kpi-top"><span class="kpi-label">Security Score</span></div>
+        <div class="kpi-value" style="color:
+            {% if overall.color == 'critical' %}var(--critical)
+            {% elif overall.color == 'high' %}var(--danger)
+            {% elif overall.color == 'medium' %}var(--warning)
+            {% else %}var(--success){% endif %};">{{ overall.score }}<span style="font-size:14px;color:var(--txt3);">/100</span></div>
+        <div class="kpi-sub">{{ overall.level }} risk</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-top"><span class="kpi-label">Total Findings</span></div>
+        <div class="kpi-value" style="color:var(--info);">{{ total }}</div>
+        <div class="kpi-sub">{{ fixed_count }} marked fixed</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-top"><span class="kpi-label">Critical</span></div>
+        <div class="kpi-value" style="color:var(--critical);">{{ critical_count if critical_count is not none else '—' }}</div>
+        <div class="kpi-sub">{{ 'Live scan data' if has_live_data else 'Run a scan to refresh' }}</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-top"><span class="kpi-label">High</span></div>
+        <div class="kpi-value" style="color:var(--danger);">{{ high }}</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-top"><span class="kpi-label">Medium</span></div>
+        <div class="kpi-value" style="color:var(--warning);">{{ medium }}</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-top"><span class="kpi-label">Low</span></div>
+        <div class="kpi-value" style="color:var(--success);">{{ low }}</div>
+    </div>
+</div>
+
+<div class="grid-2">
+    <div class="card">
+        <div class="card-header">
+            <div class="card-title"><div class="card-icon icon-blue">📊</div> Vulnerabilities by Severity</div>
+        </div>
+        {% set maxv = [high, medium, low, info, 1] | max %}
+        <div class="progress-row">
+            <span class="progress-lbl">Critical</span>
+            <div class="progress-bar-bg"><div class="progress-bar-fill fill-critical" style="width:{{ ((critical_count or 0) / maxv * 100)|round(1) }}%"></div></div>
+            <span class="progress-val">{{ critical_count if critical_count is not none else 0 }}</span>
+        </div>
+        <div class="progress-row">
+            <span class="progress-lbl">High</span>
+            <div class="progress-bar-bg"><div class="progress-bar-fill fill-danger" style="width:{{ (high / maxv * 100)|round(1) }}%"></div></div>
+            <span class="progress-val">{{ high }}</span>
+        </div>
+        <div class="progress-row">
+            <span class="progress-lbl">Medium</span>
+            <div class="progress-bar-bg"><div class="progress-bar-fill fill-warning" style="width:{{ (medium / maxv * 100)|round(1) }}%"></div></div>
+            <span class="progress-val">{{ medium }}</span>
+        </div>
+        <div class="progress-row">
+            <span class="progress-lbl">Low</span>
+            <div class="progress-bar-bg"><div class="progress-bar-fill fill-success" style="width:{{ (low / maxv * 100)|round(1) }}%"></div></div>
+            <span class="progress-val">{{ low }}</span>
+        </div>
+        <div class="progress-row">
+            <span class="progress-lbl">Info</span>
+            <div class="progress-bar-bg"><div class="progress-bar-fill fill-info" style="width:{{ (info / maxv * 100)|round(1) }}%"></div></div>
+            <span class="progress-val">{{ info }}</span>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <div class="card-title"><div class="card-icon icon-purple">⚡</div> Quick Actions</div>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:10px;">
+            <a href="{{ url_for('new_scan') }}" class="btn btn-primary btn-full">+ New Scan</a>
+            <a href="{{ url_for('vulnerabilities') }}" class="btn btn-ghost btn-full">View Vulnerabilities</a>
+            <a href="{{ url_for('report') }}" class="btn btn-outline btn-full">⬇ Download Latest Report</a>
+        </div>
+        <div class="divider"></div>
+        <div class="kpi-sub">Target application</div>
+        <div style="font-size:13px; color:var(--txt); margin-top:4px;" class="mono">{{ app_state.target_url }}</div>
+    </div>
+</div>
+
+<div class="section-heading">Recent Scans</div>
+<div class="card">
+    {% if recent_scans %}
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead><tr><th>Date</th><th>Type</th><th>Target</th><th>High</th><th>Medium</th><th>Low</th><th>Total</th><th></th></tr></thead>
+            <tbody>
+            {% for scan in recent_scans %}
+                <tr class="row-link" onclick="window.location='{{ url_for('scan_history_detail', scan_id=scan.id) }}'">
+                    <td>{{ scan.scan_date }}</td>
+                    <td><span class="badge badge-info">{{ scan.scan_type }}</span></td>
+                    <td class="mono">{{ scan.target_url }}</td>
+                    <td style="color:var(--danger);">{{ scan.high_count }}</td>
+                    <td style="color:var(--warning);">{{ scan.medium_count }}</td>
+                    <td style="color:var(--success);">{{ scan.low_count }}</td>
+                    <td>{{ scan.total_alerts }}</td>
+                    <td><a href="{{ url_for('scan_history_detail', scan_id=scan.id) }}" class="btn btn-ghost btn-sm" onclick="event.stopPropagation()">View</a></td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="text-muted">No scans recorded yet.</p>
+    {% endif %}
+</div>
+
+{% endif %}
+{% endblock %}

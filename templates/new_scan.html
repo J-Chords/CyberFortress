@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}New Scan{% endblock %}
+{% block page_title %}New Scan{% endblock %}
+
+{% block content %}
+<p class="page-lede">Configure and launch a new vulnerability assessment. CarlScan uses OWASP ZAP as its scanning engine.</p>
+
+{% if error %}
+<div class="alert-banner danger">{{ error }}</div>
+{% endif %}
+
+{% if g.zap_status != 'connected' %}
+<div class="alert-banner warning">
+    ZAP Engine is currently offline. You can still configure a scan, but running it will require ZAP to be reachable at scan time.
+</div>
+{% endif %}
+
+<div class="card" style="max-width:720px;">
+    <form method="POST">
+        <div class="form-group">
+            <label class="form-label" for="app_name">Application Name</label>
+            <input class="form-input" type="text" id="app_name" name="app_name" placeholder="e.g. CarlScan Security Lab" value="{{ defaults.app_name }}" required>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label" for="target_url">Target URL</label>
+            <input class="form-input mono" type="text" id="target_url" name="target_url" placeholder="http://127.0.0.1:5001" value="{{ defaults.target_url }}" required>
+            <div class="form-hint">Defaults to the local CarlScan Security Lab test target. Point this at any application you are authorized to assess.</div>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label">Scan Mode</label>
+            <div class="radio-cards">
+                <label class="radio-card">
+                    <input type="radio" name="scan_mode" value="quick" {{ 'checked' if defaults.scan_mode == 'quick' }}>
+                    <div class="radio-card-inner">
+                        <span class="radio-dot"></span>
+                        <div><div class="radio-title">Quick</div><div class="radio-sub">Spider + passive only</div></div>
+                    </div>
+                </label>
+                <label class="radio-card">
+                    <input type="radio" name="scan_mode" value="standard" {{ 'checked' if defaults.scan_mode == 'standard' or not defaults.scan_mode }}>
+                    <div class="radio-card-inner">
+                        <span class="radio-dot"></span>
+                        <div><div class="radio-title">Standard</div><div class="radio-sub">Full spider, passive & active</div></div>
+                    </div>
+                </label>
+                <label class="radio-card">
+                    <input type="radio" name="scan_mode" value="deep" {{ 'checked' if defaults.scan_mode == 'deep' }}>
+                    <div class="radio-card-inner">
+                        <span class="radio-dot"></span>
+                        <div><div class="radio-title">Deep</div><div class="radio-sub">Full scan + fuzzing & auth tests</div></div>
+                    </div>
+                </label>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label">Scanning Modules</label>
+            <div class="module-list">
+                <div class="checkbox-row">
+                    <input type="checkbox" id="mod_spider" name="modules" value="spider" checked>
+                    <label for="mod_spider"><strong>Spider</strong> — crawls the application to map its attack surface</label>
+                </div>
+                <div class="checkbox-row">
+                    <input type="checkbox" id="mod_passive" name="modules" value="passive" checked>
+                    <label for="mod_passive"><strong>Passive Analysis</strong> — inspects traffic without sending attacks</label>
+                </div>
+                <div class="checkbox-row">
+                    <input type="checkbox" id="mod_active" name="modules" value="active" checked>
+                    <label for="mod_active"><strong>Active Vulnerability Scan</strong> — actively probes for exploitable issues</label>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <div class="checkbox-row">
+                <input type="checkbox" id="confirm_authorized" name="confirm_authorized">
+                <label for="confirm_authorized">I confirm that I am authorized to assess this application.</label>
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-full">Start Scan</button>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Remediation{% endblock %}
+{% block page_title %}Remediation Guide{% endblock %}
+
+{% block content %}
+<div class="flex-between" style="margin-bottom:20px;">
+    <p class="page-lede mb-0" style="margin:0;">Step-by-step fix instructions for each vulnerability found in your scans.</p>
+    <div class="btn-row">
+        <a href="{{ url_for('rescan') }}" class="btn btn-success">🔄 Re-Scan After Fix</a>
+        <a href="{{ url_for('compare') }}" class="btn btn-primary">📊 Before vs After</a>
+    </div>
+</div>
+
+<div class="grid-3" style="margin-bottom:22px;">
+    <div class="kpi-card" style="text-align:center;"><div class="kpi-value" style="color:var(--info);">{{ total }}</div><div class="kpi-label">Total Vulnerabilities</div></div>
+    <div class="kpi-card" style="text-align:center;"><div class="kpi-value" style="color:var(--success);">{{ fixed }}</div><div class="kpi-label">Fixed</div></div>
+    <div class="kpi-card" style="text-align:center;"><div class="kpi-value" style="color:var(--warning);">{{ total - fixed }}</div><div class="kpi-label">Pending Fix</div></div>
+</div>
+
+{% if vulns %}
+{% for vuln in vulns %}
+<div class="acc-card">
+    <div class="acc-header" data-acc-toggle>
+        <div class="acc-title">
+            <span class="badge {% if vuln.risk == 'High' %}badge-danger{% elif vuln.risk == 'Medium' %}badge-warning{% elif vuln.risk == 'Low' %}badge-success{% else %}badge-gray{% endif %}">{{ vuln.risk }}</span>
+            <h3>{{ vuln.name }}</h3>
+        </div>
+        <div class="acc-meta">
+            <span class="badge {{ 'badge-success' if vuln.status == 'fixed' else 'badge-warning' }}" data-status-badge="{{ vuln.name }}">{{ 'Fixed' if vuln.status == 'fixed' else 'Pending' }}</span>
+            <span class="chevron">⌄</span>
+        </div>
+    </div>
+    <div class="acc-body">
+        <div class="section-heading">Description</div>
+        <p style="line-height:1.7;">{{ vuln.description }}</p>
+
+        <div class="section-heading">Root Cause</div>
+        <div class="alert-banner warning" style="align-items:flex-start;">{{ vuln.root_cause }}</div>
+
+        <div class="section-heading">Step-by-Step Fix</div>
+        <ol style="padding-left:0;">
+            {% for step in vuln.steps %}
+            <li style="list-style:none; padding:8px 0 8px 30px; position:relative; font-size:13.5px; color:var(--txt2); border-bottom:1px solid var(--border);">
+                <span style="position:absolute; left:0; top:8px; width:20px; height:20px; background:var(--primary); color:#fff; border-radius:50%; font-size:11px; font-weight:700; display:flex; align-items:center; justify-content:center;">{{ loop.index }}</span>
+                {{ step }}
+            </li>
+            {% endfor %}
+        </ol>
+
+        <div class="section-heading">Fix Code</div>
+        <div class="code-header">
+            <span class="file-tag">{{ vuln.fix_file }}</span>
+            <button class="btn btn-ghost btn-sm" data-copy-target="code-{{ loop.index }}">Copy</button>
+        </div>
+        <div class="code-block" id="code-{{ loop.index }}">{{ vuln.fix_code }}</div>
+
+        <div class="section-heading">Verify Fix (run this after fixing)</div>
+        <div class="verify-cmd">$ {{ vuln.verify_command }}</div>
+
+        <div class="section-heading">References</div>
+        <ul style="display:flex; flex-direction:column; gap:4px;">
+            {% for ref in vuln.references %}
+            <li><a href="{{ ref }}" target="_blank" style="color:var(--primary); font-size:13px;">{{ ref }}</a></li>
+            {% endfor %}
+        </ul>
+
+        <div class="divider"></div>
+        <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
+            <input class="form-input" style="flex:1; min-width:220px;" type="text" placeholder="Add notes about how you fixed this (optional)…" id="notes-{{ loop.index }}">
+            <button class="btn btn-success" data-mark-fixed="{{ vuln.name }}" data-notes-id="notes-{{ loop.index }}">{{ 'Marked as Fixed' if vuln.status == 'fixed' else 'Mark as Fixed' }}</button>
+        </div>
+    </div>
+</div>
+{% endfor %}
+
+{% else %}
+<div class="card" style="text-align:center; padding:56px 24px;">
+    <div class="empty-icon">🔧</div>
+    <h3 style="font-size:17px; margin-bottom:8px;">No vulnerabilities found yet</h3>
+    <p class="text-muted" style="max-width:400px; margin:0 auto 18px;">Run a scan first to see remediation guides here.</p>
+    <a href="{{ url_for('scan_progress') }}" class="btn btn-primary">Go to Scan Progress</a>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}CarlScan Security Lab — Home{% endblock %}
+{% block content %}
+<div class="lab-container">
+    <div class="lab-header">
+        <h1>CarlScan Security Lab</h1>
+        <p>Intentionally Vulnerable Training Application</p>
+    </div>
+
+    <div class="lab-grid">
+        <div class="lab-card">
+            <div class="lab-card-icon">🔐</div>
+            <h3>Weak Authentication / Default Credentials Lab</h3>
+            <p>Practice testing a login form for weak credential handling and authentication logic flaws.</p>
+            <a href="{{ url_for('login') }}">Open Lab</a>
+        </div>
+        <div class="lab-card">
+            <div class="lab-card-icon">🔎</div>
+            <h3>Search / Reflected XSS Lab</h3>
+            <p>Practice testing how user-supplied query input is processed and reflected back by the application.</p>
+            <a href="{{ url_for('search') }}">Open Lab</a>
+        </div>
+        <div class="lab-card">
+            <div class="lab-card-icon">💬</div>
+            <h3>Comment / Reflected Input Lab</h3>
+            <p>Practice testing how free-text input submitted through a form is handled and displayed back to the user.</p>
+            <a href="{{ url_for('comment') }}">Open Lab</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

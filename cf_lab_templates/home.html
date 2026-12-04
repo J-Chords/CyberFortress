@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}CyberFortress Security Lab — {{ lab_mode|title }}{% endblock %}
+{% block content %}
+<header class="lab-hero">
+  <h1>CyberFortress Security Lab</h1>
+  <p>Explore authentication, search and comments in a fictional web application on your computer.</p>
+</header>
+<section class="lab-grid" aria-label="Lab exercises">
+  <article><h2>Authentication</h2><p>Review how each lab mode handles account sign-in.</p><a href="{{ url_for('login') }}">Open authentication →</a></article>
+  <article><h2>Search</h2><p>Review how the catalogue displays your search terms.</p><a href="{{ url_for('search') }}">Open search →</a></article>
+  <article><h2>Comments</h2><p>Review how the app displays text from the comment form.</p><a href="{{ url_for('comment') }}">Open comments →</a></article>
+</section>
+<footer class="facts">
+  <p>Local training exercises use fictional accounts and run on loopback.</p>
+</footer>
+{% endblock %}

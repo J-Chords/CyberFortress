@@ -1,0 +1,51 @@
+{% from 'nav_icons.html' import nav_icon %}
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>{% block title %}{{ brand.name }}{% endblock %}</title>
+  <link rel="icon" href="{{ url_for('static', filename='img/favicon.svg') }}" type="image/svg+xml">
+  <script src="{{ url_for('static', filename='js/theme-init.js') }}"></script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/cyberfortress.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/compact.css') }}">
+</head>
+<body class="{% if logged_in %}app-body{% else %}public-body{% endif %}">
+<a class="skip-link" href="#main-content">Skip to content</a>
+{% if logged_in %}
+<aside class="sidebar" id="sidebar">
+  <a class="brand" href="{{ url_for('dashboard') }}"><img src="{{ url_for('static', filename='img/logo.svg') }}" alt=""><span><b>CyberFortress</b><small>Securing the Digital Future</small></span></a>
+  <nav aria-label="Primary navigation">
+    <p>Overview</p><a href="{{ url_for('dashboard') }}" class="{{ 'active' if request.endpoint == 'dashboard' }}">{{ nav_icon('dashboard') }}<span>Dashboard</span></a>
+    <p>Assessment</p><a href="{{ url_for('new_scan') }}" class="{{ 'active' if request.endpoint == 'new_scan' }}">{{ nav_icon('new-scan') }}<span>New Scan</span></a><a href="{{ url_for('scan_progress') }}" class="{{ 'active' if request.endpoint == 'scan_progress' }}">{{ nav_icon('progress') }}<span>Scan Progress</span></a>
+    <p>Analysis</p><a href="{{ url_for('vulnerabilities') }}" class="{{ 'active' if request.endpoint in ['vulnerabilities','vulnerability_detail'] }}">{{ nav_icon('bug') }}<span>Vulnerabilities</span></a><a href="{{ url_for('risk_assessment') }}" class="{{ 'active' if request.endpoint == 'risk_assessment' }}">{{ nav_icon('shield') }}<span>Risk Assessment</span></a><a href="{{ url_for('remediation') }}" class="{{ 'active' if request.endpoint == 'remediation' }}">{{ nav_icon('wrench') }}<span>Remediation</span></a>
+    <p>Reporting</p><a href="{{ url_for('compare') }}" class="{{ 'active' if request.endpoint == 'compare' }}">{{ nav_icon('compare') }}<span>Before vs After</span></a><a href="{{ url_for('scan_history') }}" class="{{ 'active' if request.endpoint in ['scan_history','scan_history_detail'] }}">{{ nav_icon('history') }}<span>Scan History</span></a><a href="{{ url_for('reports') }}" class="{{ 'active' if request.endpoint == 'reports' }}">{{ nav_icon('reports') }}<span>Reports</span></a>
+    <p>Showcase</p><a href="{{ url_for('guided_demo') }}" class="{{ 'active' if request.endpoint == 'guided_demo' }}">{{ nav_icon('info') }}<span>Guided Demonstration</span></a><a href="http://127.0.0.1:5001" target="_blank" rel="noopener">{{ nav_icon('shield') }}<span>Security Lab ↗</span></a>
+    <p>System</p><a href="{{ url_for('settings') }}" class="{{ 'active' if request.endpoint == 'settings' }}">{{ nav_icon('settings') }}<span>Settings</span></a><a href="{{ url_for('about') }}" class="{{ 'active' if request.endpoint == 'about' }}">{{ nav_icon('info') }}<span>About CyberFortress</span></a>
+  </nav>
+</aside>
+<div class="sidebar-backdrop" data-sidebar-close></div>
+<div class="app-shell">
+  <header class="topbar">
+    <button class="icon-button mobile-only" type="button" data-sidebar-toggle aria-label="Open navigation">☰</button>
+    <div><span class="eyebrow">CyberFortress</span><h1>{% block page_heading %}Security overview{% endblock %}</h1></div>
+    <div class="topbar-actions">
+      <span class="status-pill {{ 'ok' if zap_topbar.status == 'ready' else 'muted' }}" data-zap-topbar><i></i><span>{{ 'ZAP ready' if zap_topbar.status == 'ready' else 'ZAP · ' ~ (zap_topbar.label|replace('Authentication unverified', 'Auth unverified')) }}</span></span>
+      <button class="button secondary compact" type="button" data-presentation-toggle>Presentation Mode</button>
+      <button class="icon-button" type="button" data-theme-cycle aria-label="Change colour theme" title="Change colour theme">◐</button>
+      <span class="user-chip">{{ current_username }}</span>
+      <form action="{{ url_for('logout') }}" method="post" class="inline-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="link-button" type="submit">Sign out</button></form>
+    </div>
+  </header>
+  <main id="main-content" class="content">
+    {% with messages = get_flashed_messages(with_categories=true) %}{% for category, message in messages %}<div class="notice {{ category }}" role="status">{{ message }}</div>{% endfor %}{% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+</div>
+{% else %}
+<header class="public-nav"><a class="brand" href="{{ url_for('landing') }}"><img src="{{ url_for('static', filename='img/logo.svg') }}" alt=""><span><b>CyberFortress</b><small>Securing the Digital Future</small></span></a><nav><a href="{{ url_for('landing') }}#features">Platform</a><a href="{{ url_for('landing') }}#workflow">How it works</a><a href="{{ url_for('landing') }}#responsible-use">Responsible use</a><button class="icon-button" type="button" data-theme-cycle aria-label="Change colour theme">◐</button><a class="button primary compact" href="{{ url_for('login') }}">Sign in</a></nav></header>
+<main id="main-content">{% block public_content %}{% endblock %}</main>
+{% endif %}
+<script src="{{ url_for('static', filename='js/cyberfortress.js') }}" defer></script>
+</body></html>

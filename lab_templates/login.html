@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Login Lab — CarlScan Security Lab{% endblock %}
+{% block content %}
+<div class="lab-container">
+    <div class="lab-panel">
+        <h2>Login Lab</h2>
+        <form method="POST">
+            {% if lab_mode == 'corrected' %}<input type="hidden" name="csrf_token" value="{{ lab_csrf_token }}">{% endif %}
+            <div class="lab-field">
+                <label for="username">Username</label>
+                <input type="text" id="username" name="username" autocomplete="off">
+            </div>
+            <div class="lab-field">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" autocomplete="off">
+            </div>
+            <button type="submit" class="lab-btn">Login</button>
+        </form>
+        {% if message %}
+        <div class="lab-result {{ 'success' if status == 'success' else 'fail' }}">{{ message }}</div>
+        {% endif %}
+        <a href="{{ url_for('home') }}" class="lab-back">← Back to Home</a>
+    </div>
+</div>
+{% endblock %}

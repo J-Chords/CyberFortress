@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{% block title %}CyberFortress Security Lab{% endblock %}</title>
+  <link rel="icon" href="{{ url_for('static', filename='img/favicon.svg') }}" type="image/svg+xml">
+  <script src="{{ url_for('static', filename='js/theme-init.js') }}"></script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/cyberfortress-lab.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/compact.css') }}">
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <nav aria-label="Security Lab">
+    <a class="lab-brand" href="{{ url_for('home') }}">
+      <img src="{{ url_for('static', filename='img/favicon.svg') }}" alt="">
+      <div><b>CyberFortress Security Lab</b><small>Controlled Web Security Training Environment</small></div>
+    </a>
+    <div class="links">
+      <a href="{{ url_for('home') }}">Home</a>
+      <a href="{{ url_for('login') }}">Authentication</a>
+      <a href="{{ url_for('search') }}">Search</a>
+      <a href="{{ url_for('comment') }}">Comments</a>
+      <span class="lab-state {{ lab_mode }}">{{ lab_mode|title }} mode</span>
+      <button type="button" data-lab-theme aria-label="Change colour theme">◐</button>
+    </div>
+  </nav>
+  <main id="content">{% block content %}{% endblock %}</main>
+  <script src="{{ url_for('static', filename='js/cyberfortress-lab.js') }}" defer></script>
+</body>
+</html>

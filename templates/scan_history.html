@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Scan History{% endblock %}
+{% block page_title %}Scan History{% endblock %}
+
+{% block content %}
+<p class="page-lede">Every recorded scan for this CarlScan instance, stored in the local scan history database.</p>
+
+{% if scans %}
+<div class="card" style="padding:0;">
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead><tr><th>Target / Application</th><th>Scan Date</th><th>Type</th><th>Risk</th><th>Findings</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody>
+            {% for scan in scans %}
+                {% set risk_level = 'High' if scan.high_count > 0 else ('Medium' if scan.medium_count > 0 else ('Low' if scan.low_count > 0 else 'Informational')) %}
+                <tr>
+                    <td class="mono">{{ scan.target_url }}</td>
+                    <td>{{ scan.scan_date }}</td>
+                    <td><span class="badge badge-info">{{ scan.scan_type }}</span></td>
+                    <td><span class="badge {% if risk_level == 'High' %}badge-danger{% elif risk_level == 'Medium' %}badge-warning{% elif risk_level == 'Low' %}badge-success{% else %}badge-gray{% endif %}">{{ risk_level }}</span></td>
+                    <td>{{ scan.total_alerts }}</td>
+                    <td><span class="badge badge-success">Completed</span></td>
+                    <td>
+                        <div class="btn-row">
+                            <a href="{{ url_for('scan_history_detail', scan_id=scan.id) }}" class="btn btn-ghost btn-sm">View Results</a>
+                            <a href="{{ url_for('compare') }}" class="btn btn-ghost btn-sm">Compare</a>
+                            <a href="{{ url_for('report') }}" class="btn btn-ghost btn-sm">Report</a>
+                        </div>
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% else %}
+<div class="card" style="text-align:center; padding:56px 24px;">
+    <div class="empty-icon">🕓</div>
+    <h3 style="font-size:17px; margin-bottom:8px;">No scan history yet</h3>
+    <p class="text-muted" style="max-width:400px; margin:0 auto 18px;">Completed scans will appear here automatically.</p>
+    <a href="{{ url_for('new_scan') }}" class="btn btn-primary">Start a Scan</a>
+</div>
+{% endif %}
+{% endblock %}

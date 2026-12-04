@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}Risk Assessment{% endblock %}
+{% block page_title %}Risk Assessment{% endblock %}
+
+{% block content %}
+{% if vulns %}
+<p class="page-lede">Business impact analysis, attack scenarios, and CVSS scoring for every unique finding against {{ app_state.target_url }}.</p>
+
+<div class="card" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:20px;
+    {% if overall.color == 'critical' %}border-color:rgba(244,63,94,0.4); background:linear-gradient(135deg, rgba(244,63,94,0.08), transparent);
+    {% elif overall.color == 'high' %}border-color:rgba(239,68,68,0.35); background:linear-gradient(135deg, rgba(239,68,68,0.08), transparent);
+    {% elif overall.color == 'medium' %}border-color:rgba(245,158,11,0.35); background:linear-gradient(135deg, rgba(245,158,11,0.08), transparent);
+    {% else %}border-color:rgba(34,197,94,0.35); background:linear-gradient(135deg, rgba(34,197,94,0.08), transparent);{% endif %}">
+    <div>
+        <div style="font-size:20px; font-weight:700; margin-bottom:6px;">Overall Security Risk: {{ overall.level }}</div>
+        <p class="text-muted">{{ overall.message }}</p>
+        <p class="text-muted mono" style="margin-top:10px; font-size:12.5px;">Target: {{ app_state.target_url }} &nbsp;|&nbsp; {{ total }} alerts across {{ vuln_count }} unique issues</p>
+    </div>
+    <div style="width:112px; height:112px; border-radius:50%; border:4px solid
+        {% if overall.color == 'critical' %}var(--critical){% elif overall.color == 'high' %}var(--danger){% elif overall.color == 'medium' %}var(--warning){% else %}var(--success){% endif %};
+        display:flex; flex-direction:column; align-items:center; justify-content:center; flex-shrink:0;">
+        <span style="font-size:32px; font-weight:800;">{{ overall.score }}</span>
+        <span style="font-size:12px; color:var(--txt3);">/100</span>
+    </div>
+</div>
+
+<div class="grid-4" style="margin-bottom:20px;">
+    <div class="kpi-card"><div class="kpi-label">Critical</div><div class="kpi-value" style="color:var(--critical);">{{ counts.critical }}</div></div>
+    <div class="kpi-card"><div class="kpi-label">High</div><div class="kpi-value" style="color:var(--danger);">{{ counts.high }}</div></div>
+    <div class="kpi-card"><div class="kpi-label">Medium</div><div class="kpi-value" style="color:var(--warning);">{{ counts.medium }}</div></div>
+    <div class="kpi-card"><div class="kpi-label">Low</div><div class="kpi-value" style="color:var(--success);">{{ counts.low }}</div></div>
+</div>
+
+<div class="section-heading">Vulnerability Risk Analysis</div>
+
+{% for vuln in vulns %}
+<div class="acc-card">
+    <div class="acc-header" data-acc-toggle>
+        <div class="acc-title">
+            <span class="badge {% if vuln.risk_level == 'Critical' %}badge-critical{% elif vuln.risk_level == 'High' %}badge-danger{% elif vuln.risk_level == 'Medium' %}badge-warning{% else %}badge-success{% endif %}">{{ vuln.risk_level }}</span>
+            <h3>{{ vuln.name }}</h3>
+        </div>
+        <div class="acc-meta">
+            <span class="badge badge-gray">CVSS {{ vuln.cvss_score }}</span>
+            <div style="display:flex; align-items:center; gap:8px; min-width:140px;">
+                <div class="progress-bar-bg" style="width:90px;"><div class="progress-bar-fill {% if vuln.risk_level == 'Critical' %}fill-critical{% elif vuln.risk_level == 'High' %}fill-danger{% elif vuln.risk_level == 'Medium' %}fill-warning{% else %}fill-success{% endif %}" style="width:{{ vuln.risk_score }}%"></div></div>
+                <span style="font-size:12px; font-weight:700;">{{ vuln.risk_score }}</span>
+            </div>
+            <span class="chevron">⌄</span>
+        </div>
+    </div>
+    <div class="acc-body">
+        <div class="alert-banner info" style="align-items:flex-start;"><strong style="flex-shrink:0;">Analogy:</strong> {{ vuln.real_world_analogy }}</div>
+        <div class="alert-banner danger" style="align-items:flex-start;"><strong style="flex-shrink:0;">Attack scenario:</strong> {{ vuln.attack_scenario }}</div>
+
+        <div class="section-heading">What an attacker can do</div>
+        <ul style="display:flex; flex-direction:column; gap:6px;">
+            {% for action in vuln.what_attacker_can_do %}
+            <li style="font-size:13.5px; color:var(--txt2); padding-left:18px; position:relative;"><span style="position:absolute; left:0;">⚠</span> {{ action }}</li>
+            {% endfor %}
+        </ul>
+
+        <div class="section-heading">Impact Analysis</div>
+        <div class="grid-2">
+            <div class="kpi-card"><div class="kpi-label">Confidentiality</div><div style="font-size:13px; color:var(--txt2); margin-top:6px;">{{ vuln.impact.confidentiality }}</div></div>
+            <div class="kpi-card"><div class="kpi-label">Integrity</div><div style="font-size:13px; color:var(--txt2); margin-top:6px;">{{ vuln.impact.integrity }}</div></div>
+            <div class="kpi-card"><div class="kpi-label">Availability</div><div style="font-size:13px; color:var(--txt2); margin-top:6px;">{{ vuln.impact.availability }}</div></div>
+            <div class="kpi-card"><div class="kpi-label">Likelihood</div><div style="font-size:13px; color:var(--txt2); margin-top:6px;">{{ vuln.likelihood }}</div></div>
+        </div>
+        <div class="kpi-card" style="margin-top:12px; border-color: rgba(245,158,11,0.3);">
+            <div class="kpi-label" style="color:var(--warning);">Business Impact</div>
+            <div style="font-size:13px; color:var(--txt2); margin-top:6px;">{{ vuln.impact.business_impact }}</div>
+        </div>
+
+        <div class="section-heading">Affected Assets</div>
+        <div class="tag-list">
+            {% for asset in vuln.affected_assets %}<span class="tag">{{ asset }}</span>{% endfor %}
+        </div>
+
+        <div class="alert-banner {% if vuln.risk_level in ['Critical','High'] %}danger{% elif vuln.risk_level == 'Medium' %}warning{% else %}success{% endif %}" style="margin-top:18px; margin-bottom:0;">
+            <strong>Urgency:</strong>&nbsp;{{ vuln.urgency }}
+        </div>
+    </div>
+</div>
+{% endfor %}
+
+{% else %}
+<div class="card" style="text-align:center; padding:56px 24px;">
+    <div class="empty-icon">🛡️</div>
+    <h3 style="font-size:17px; margin-bottom:8px;">No scan data yet</h3>
+    <p class="text-muted" style="max-width:400px; margin:0 auto 18px;">Run an active scan to see CVSS scoring, attack scenarios, and business impact analysis here.</p>
+    <a href="{{ url_for('scan_progress') }}" class="btn btn-primary">Go to Scan Progress</a>
+</div>
+{% endif %}
+{% endblock %}

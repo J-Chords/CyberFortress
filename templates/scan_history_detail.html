@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Scan #{{ scan.id }}{% endblock %}
+{% block page_title %}Scan Result Detail{% endblock %}
+
+{% block content %}
+<a href="{{ url_for('scan_history') }}" class="btn btn-ghost btn-sm" style="margin-bottom:16px;">← Back to Scan History</a>
+
+<div class="card">
+    <div class="card-header">
+        <div class="card-title"><div class="card-icon icon-blue">🕓</div> Scan #{{ scan.id }} — {{ scan.scan_date }}</div>
+        <span class="badge badge-info">{{ scan.scan_type }}</span>
+    </div>
+    <p class="text-muted mono" style="margin-bottom:16px;">Target: {{ scan.target_url }}</p>
+    <div class="grid-4">
+        <div class="kpi-card" style="text-align:center;"><div class="kpi-value" style="color:var(--danger);">{{ scan.high_count }}</div><div class="kpi-label">High</div></div>
+        <div class="kpi-card" style="text-align:center;"><div class="kpi-value" style="color:var(--warning);">{{ scan.medium_count }}</div><div class="kpi-label">Medium</div></div>
+        <div class="kpi-card" style="text-align:center;"><div class="kpi-value" style="color:var(--success);">{{ scan.low_count }}</div><div class="kpi-label">Low</div></div>
+        <div class="kpi-card" style="text-align:center;"><div class="kpi-value" style="color:var(--info);">{{ scan.info_count }}</div><div class="kpi-label">Informational</div></div>
+    </div>
+</div>
+
+<div class="section-heading">Findings Captured At Scan Time</div>
+<div class="card" style="padding:0;">
+    {% if scan.alerts %}
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead><tr><th>Alert</th><th>Risk</th><th>URL</th></tr></thead>
+            <tbody>
+            {% for alert in scan.alerts %}
+                <tr>
+                    <td>{{ alert.alert or alert.name or 'Unknown' }}</td>
+                    <td><span class="badge {% if alert.risk == 'High' %}badge-danger{% elif alert.risk == 'Medium' %}badge-warning{% elif alert.risk == 'Low' %}badge-success{% else %}badge-info{% endif %}">{{ alert.risk }}</span></td>
+                    <td class="mono">{{ alert.url }}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <p class="text-muted" style="padding:14px 20px; font-size:12px;">Showing up to the first 10 findings stored for this scan. For the full current finding set, use the Vulnerabilities page.</p>
+    {% else %}
+    <p class="text-muted" style="padding:24px;">No detailed alert data was stored for this scan.</p>
+    {% endif %}
+</div>
+{% endblock %}

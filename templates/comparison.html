@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Before vs After{% endblock %}
+{% block page_title %}Before vs After Comparison{% endblock %}
+
+{% block content %}
+<p class="page-lede">See how your fixes improved the security posture of the application.</p>
+
+{% if before and after %}
+
+{% if improvement %}
+<div class="card" style="border-color: rgba(34,197,94,0.35); background: linear-gradient(135deg, rgba(34,197,94,0.06), transparent);">
+    <div class="card-title" style="margin-bottom:16px;"><div class="card-icon icon-green">📊</div> Security Improvement Summary</div>
+    <div class="grid-4">
+        <div style="text-align:center;">
+            <div class="kpi-value" style="color:{{ 'var(--success)' if improvement.high_diff >= 0 else 'var(--danger)' }};">{{ '-' if improvement.high_diff > 0 else '+' }}{{ improvement.high_diff|abs }}</div>
+            <div class="kpi-label">High Risk</div>
+        </div>
+        <div style="text-align:center;">
+            <div class="kpi-value" style="color:{{ 'var(--success)' if improvement.medium_diff >= 0 else 'var(--danger)' }};">{{ '-' if improvement.medium_diff > 0 else '+' }}{{ improvement.medium_diff|abs }}</div>
+            <div class="kpi-label">Medium Risk</div>
+        </div>
+        <div style="text-align:center;">
+            <div class="kpi-value" style="color:{{ 'var(--success)' if improvement.low_diff >= 0 else 'var(--danger)' }};">{{ '-' if improvement.low_diff > 0 else '+' }}{{ improvement.low_diff|abs }}</div>
+            <div class="kpi-label">Low Risk</div>
+        </div>
+        <div style="text-align:center;">
+            <div class="kpi-value" style="color:{{ 'var(--success)' if improvement.total_diff >= 0 else 'var(--danger)' }};">{{ '-' if improvement.total_diff > 0 else '+' }}{{ improvement.total_diff|abs }}</div>
+            <div class="kpi-label">Total Alerts Reduced</div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<div class="grid-2">
+    <div class="card" style="border-color: rgba(245,158,11,0.3);">
+        <div class="card-header"><div class="card-title" style="color:var(--warning);">Before Fix (Initial Scan)</div></div>
+        <p class="text-muted" style="margin-bottom:14px; font-size:12px;">Scanned: {{ before.date }}</p>
+        <div class="progress-row"><span class="progress-lbl">High</span><span class="progress-val" style="color:var(--danger); flex:1; text-align:right;">{{ before.high }}</span></div>
+        <div class="progress-row"><span class="progress-lbl">Medium</span><span class="progress-val" style="color:var(--warning); flex:1; text-align:right;">{{ before.medium }}</span></div>
+        <div class="progress-row"><span class="progress-lbl">Low</span><span class="progress-val" style="color:var(--success); flex:1; text-align:right;">{{ before.low }}</span></div>
+        <div class="divider"></div>
+        <div class="progress-row"><span class="progress-lbl" style="font-weight:700; color:var(--txt);">Total</span><span class="progress-val" style="color:var(--info); flex:1; text-align:right; font-size:16px;">{{ before.total }}</span></div>
+    </div>
+
+    <div class="card" style="border-color: rgba(34,197,94,0.3);">
+        <div class="card-header"><div class="card-title" style="color:var(--success);">After Fix (Re-Scan)</div></div>
+        <p class="text-muted" style="margin-bottom:14px; font-size:12px;">Scanned: {{ after.date }}</p>
+        <div class="progress-row"><span class="progress-lbl">High</span><span class="progress-val" style="color:var(--danger); flex:1; text-align:right;">{{ after.high }}</span></div>
+        <div class="progress-row"><span class="progress-lbl">Medium</span><span class="progress-val" style="color:var(--warning); flex:1; text-align:right;">{{ after.medium }}</span></div>
+        <div class="progress-row"><span class="progress-lbl">Low</span><span class="progress-val" style="color:var(--success); flex:1; text-align:right;">{{ after.low }}</span></div>
+        <div class="divider"></div>
+        <div class="progress-row"><span class="progress-lbl" style="font-weight:700; color:var(--txt);">Total</span><span class="progress-val" style="color:var(--info); flex:1; text-align:right; font-size:16px;">{{ after.total }}</span></div>
+    </div>
+</div>
+
+<div class="btn-row" style="margin-top:20px;">
+    <a href="{{ url_for('rescan') }}" class="btn btn-success">Run Another Re-Scan</a>
+    <a href="{{ url_for('remediation') }}" class="btn btn-ghost">Back to Remediation</a>
+</div>
+
+{% else %}
+<div class="card" style="text-align:center; padding:56px 24px;">
+    <div class="empty-icon">📊</div>
+    <h3 style="font-size:17px; margin-bottom:8px;">No comparison data yet</h3>
+    <p class="text-muted" style="max-width:460px; margin:0 auto 18px; text-align:left;">
+        To see a Before vs After comparison:<br><br>
+        1. Run an initial scan from <a href="{{ url_for('scan_progress') }}" style="color:var(--primary);">Scan Progress</a><br>
+        2. Fix the vulnerabilities using the <a href="{{ url_for('remediation') }}" style="color:var(--primary);">Remediation Guide</a><br>
+        3. Click <a href="{{ url_for('rescan') }}" style="color:var(--primary);">Re-Scan</a> to scan again after fixing<br>
+        4. Come back here to see the improvement!
+    </p>
+</div>
+{% endif %}
+{% endblock %}

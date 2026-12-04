@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Comment Lab — CarlScan Security Lab{% endblock %}
+{% block content %}
+<div class="lab-container">
+    <div class="lab-panel">
+        <h2>Comment Lab</h2>
+        <form method="POST">
+            {% if lab_mode == 'corrected' %}<input type="hidden" name="csrf_token" value="{{ lab_csrf_token }}">{% endif %}
+            <div class="lab-field">
+                <label for="comment">Your comment</label>
+                <textarea id="comment" name="comment"></textarea>
+            </div>
+            <button type="submit" class="lab-btn">Submit</button>
+        </form>
+        {% if comment_text %}
+        <div class="lab-result">Your comment: {{ display_comment }}</div>
+        {% endif %}
+        <a href="{{ url_for('home') }}" class="lab-back">← Back to Home</a>
+    </div>
+</div>
+{% endblock %}

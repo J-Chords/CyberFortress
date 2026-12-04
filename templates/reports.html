@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Reports{% endblock %}
+{% block page_title %}Reports{% endblock %}
+
+{% block content %}
+<p class="page-lede">Download generated CarlScan Vulnerability Assessment Reports for the most recent scan.</p>
+
+<div class="card">
+    <div class="card-header">
+        <div class="card-title"><div class="card-icon icon-blue">📄</div> Current Findings Snapshot</div>
+        <span class="badge {{ 'badge-danger' if overall.color == 'high' or overall.color == 'critical' else ('badge-warning' if overall.color == 'medium' else 'badge-success') }}">{{ overall.level }} risk — {{ overall.score }}/100</span>
+    </div>
+    <p class="card-desc">{{ total_findings }} findings currently loaded from the active scan in memory. Generating a report captures this data at the moment of download.</p>
+</div>
+
+{% if files %}
+<div class="section-heading">Available Reports</div>
+<div class="grid-3">
+    {% for f in files %}
+    <div class="card">
+        <div class="card-header">
+            <div class="card-title"><div class="card-icon icon-gray">📄</div> {{ f.label }}</div>
+            <span class="badge badge-gray">{{ f.format }}</span>
+        </div>
+        <p class="card-desc">Last generated: {{ f.modified }} · {{ f.size_kb }} KB</p>
+        {% if f.format == 'HTML' %}
+        <a href="{{ url_for('report') }}" class="btn btn-primary btn-full">⬇ Download HTML</a>
+        {% elif f.format == 'JSON' %}
+        <a href="{{ url_for('report_json') }}" class="btn btn-ghost btn-full">⬇ Download JSON</a>
+        {% else %}
+        <span class="btn btn-outline btn-full disabled">Available via ZAP export</span>
+        {% endif %}
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<div class="card" style="margin-top:8px;">
+    <div class="card-header"><div class="card-title"><div class="card-icon icon-green">⬇</div> Generate a Fresh Report</div></div>
+    <p class="card-desc">Runs the report generator against the current in-memory scan data and downloads it immediately.</p>
+    <div class="btn-row">
+        <a href="{{ url_for('report') }}" class="btn btn-primary">⬇ Download HTML Report</a>
+        <a href="{{ url_for('report_json') }}" class="btn btn-ghost">⬇ Export JSON</a>
+    </div>
+</div>
+{% endblock %}

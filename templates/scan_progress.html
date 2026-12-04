@@ -1,0 +1,267 @@
+{% extends "base.html" %}
+{% block title %}Scan Progress{% endblock %}
+{% block page_title %}Scan Progress{% endblock %}
+
+{% block content %}
+<p class="page-lede">Run each stage of the assessment against {{ app_state.target_url }} and watch results populate in real time.</p>
+
+{% if zap_status != 'connected' %}
+<div class="card" style="border-color: rgba(239,68,68,0.35);">
+    <div class="card-header">
+        <div class="card-title"><div class="card-icon icon-red">📡</div> ZAP Engine — Offline</div>
+        <a href="{{ url_for('scan_progress') }}" class="btn btn-ghost btn-sm">↻ Retry connection</a>
+    </div>
+    <p class="card-desc">OWASP ZAP is not currently reachable on the configured proxy address. Start ZAP and enable its API, then retry. Detailed connection errors are logged server-side only.</p>
+</div>
+{% else %}
+<div class="alert-banner success" style="margin-bottom:20px;">
+    ZAP Engine connected{% if zap_version %} — version {{ zap_version }}{% endif %}.
+</div>
+{% endif %}
+
+<div class="grid-2">
+    <!-- LEFT: Step flow + scan zone -->
+    <div>
+        <div class="card">
+            <div class="card-header"><div class="card-title"><div class="card-icon icon-blue">⬡</div> Scan Workflow</div></div>
+            <div class="step-flow">
+                <div class="step-item">
+                    <div class="step-dot {{ 'done' if zap_status == 'connected' else 'failed' }}">{{ '✓' if zap_status == 'connected' else '!' }}</div>
+                    <div class="step-body">
+                        <div class="step-title">Target Connected
+                            <span class="badge {{ 'badge-success' if zap_status == 'connected' else 'badge-danger' }}">{{ 'Connected' if zap_status == 'connected' else 'Offline' }}</span>
+                        </div>
+                        <div class="step-desc">{{ app_state.target_url }}</div>
+                    </div>
+                </div>
+                <div class="step-item">
+                    <div class="step-dot {{ 'done' if scan_data.spider_done }}">{{ '✓' if scan_data.spider_done else '2' }}</div>
+                    <div class="step-body">
+                        <div class="step-title">Spider Scan
+                            <span class="badge {{ 'badge-success' if scan_data.spider_done else 'badge-gray' }}">{{ 'Completed' if scan_data.spider_done else 'Not started' }}</span>
+                        </div>
+                        <div class="step-desc">{{ scan_data.urls|length }} URLs discovered</div>
+                    </div>
+                </div>
+                <div class="step-item">
+                    <div class="step-dot {{ 'done' if scan_data.passive_done }}">{{ '✓' if scan_data.passive_done else '3' }}</div>
+                    <div class="step-body">
+                        <div class="step-title">Passive Scan
+                            <span class="badge {{ 'badge-success' if scan_data.passive_done else 'badge-gray' }}">{{ 'Completed' if scan_data.passive_done else 'Not started' }}</span>
+                        </div>
+                        <div class="step-desc">{{ scan_data.alerts|length }} alerts observed</div>
+                    </div>
+                </div>
+                <div class="step-item">
+                    <div class="step-dot {{ 'done' if scan_data.active_done }}">{{ '✓' if scan_data.active_done else '4' }}</div>
+                    <div class="step-body">
+                        <div class="step-title">Active Scan
+                            <span class="badge {{ 'badge-success' if scan_data.active_done else 'badge-gray' }}">{{ 'Completed' if scan_data.active_done else 'Not started' }}</span>
+                        </div>
+                        <div class="step-desc">{{ scan_data.active_alerts.all|length }} findings</div>
+                    </div>
+                </div>
+                <div class="step-item">
+                    <div class="step-dot {{ 'done' if scan_data.active_done }}">{{ '✓' if scan_data.active_done else '5' }}</div>
+                    <div class="step-body">
+                        <div class="step-title">Risk Analysis
+                            <span class="badge {{ 'badge-success' if scan_data.active_done else 'badge-gray' }}">{{ 'Completed' if scan_data.active_done else 'Not started' }}</span>
+                        </div>
+                        <div class="step-desc">CVSS scoring & business impact per finding</div>
+                    </div>
+                </div>
+                <div class="step-item">
+                    <div class="step-dot {{ 'done' if report_exists }}">{{ '✓' if report_exists else '6' }}</div>
+                    <div class="step-body">
+                        <div class="step-title">Report Generation
+                            <span class="badge {{ 'badge-success' if report_exists else 'badge-gray' }}">{{ 'Completed' if report_exists else 'Not started' }}</span>
+                        </div>
+                        <div class="step-desc">HTML / JSON export</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Spider -->
+        <div class="card" id="spider-section">
+            <div class="card-header">
+                <div class="card-title"><div class="card-icon icon-blue">🕷️</div> Spider Scan</div>
+                {% if scan_data.spider_done %}<span class="badge badge-success">✓ {{ scan_data.urls|length }} URLs</span>{% else %}<span class="badge badge-gray">Not run</span>{% endif %}
+            </div>
+            <p class="card-desc">Crawls all pages in the target app to map attack surface.</p>
+            {% if scan_data.spider_done %}
+            <div class="table-wrap" style="max-height:200px; overflow-y:auto; margin-bottom:12px;">
+                <ul>
+                {% for url in scan_data.urls[:8] %}
+                    <li style="padding:6px 0; font-size:12px; color:var(--txt2); border-bottom:1px solid var(--border);" class="mono">› {{ url }}</li>
+                {% endfor %}
+                {% if scan_data.urls|length > 8 %}<li style="padding:6px 0; font-size:12px; color:var(--txt3);">+ {{ scan_data.urls|length - 8 }} more…</li>{% endif %}
+                </ul>
+            </div>
+            {% endif %}
+            <a href="{{ url_for('spider') }}" class="btn btn-primary btn-full" data-scan-action data-running-label="Running spider…"><span data-scan-label>Run Spider</span></a>
+        </div>
+
+        <!-- Passive -->
+        <div class="card" id="passive-section">
+            <div class="card-header">
+                <div class="card-title"><div class="card-icon icon-yellow">🔍</div> Passive Analysis</div>
+                {% if scan_data.passive_done %}<span class="badge badge-success">✓ {{ scan_data.alerts|length }} alerts</span>{% else %}<span class="badge badge-gray">Not run</span>{% endif %}
+            </div>
+            <p class="card-desc">Monitors traffic passively — no active attacks sent.</p>
+            {% if scan_data.passive_done %}
+            <div class="table-wrap" style="max-height:200px; overflow-y:auto; margin-bottom:12px;">
+                <table class="data-table">
+                    <thead><tr><th>Risk</th><th>Alert</th><th>URL</th></tr></thead>
+                    <tbody>
+                    {% for alert in scan_data.alerts[:8] %}
+                    <tr>
+                        <td><span class="badge {% if alert.risk == 'High' %}badge-danger{% elif alert.risk == 'Medium' %}badge-warning{% else %}badge-info{% endif %}">{{ alert.risk }}</span></td>
+                        <td>{{ alert.alert[:35] }}</td>
+                        <td class="mono">{{ alert.url[:30] }}</td>
+                    </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% endif %}
+            <a href="{{ url_for('passive') }}" class="btn btn-ghost btn-full" data-scan-action data-running-label="Running passive scan…"><span data-scan-label>Run Passive Scan</span></a>
+        </div>
+
+        <!-- Active -->
+        <div class="card" id="active-section">
+            <div class="card-header">
+                <div class="card-title"><div class="card-icon icon-red">⚡</div> Active Vulnerability Scan</div>
+                {% if scan_data.active_done %}<span class="badge badge-success">✓ Complete</span>{% else %}<span class="badge badge-gray">Not run</span>{% endif %}
+            </div>
+            <p class="card-desc">Actively attacks the target to find exploitable vulnerabilities.</p>
+            {% if scan_data.active_done %}
+            <div class="grid-4" style="margin-bottom:12px;">
+                <div class="kpi-card" style="padding:12px;"><div class="kpi-value" style="font-size:20px;color:var(--danger);">{{ scan_data.active_alerts.high|length }}</div><div class="kpi-sub">High</div></div>
+                <div class="kpi-card" style="padding:12px;"><div class="kpi-value" style="font-size:20px;color:var(--warning);">{{ scan_data.active_alerts.medium|length }}</div><div class="kpi-sub">Medium</div></div>
+                <div class="kpi-card" style="padding:12px;"><div class="kpi-value" style="font-size:20px;color:var(--success);">{{ scan_data.active_alerts.low|length }}</div><div class="kpi-sub">Low</div></div>
+                <div class="kpi-card" style="padding:12px;"><div class="kpi-value" style="font-size:20px;color:var(--info);">{{ scan_data.active_alerts.info|length }}</div><div class="kpi-sub">Info</div></div>
+            </div>
+            <div class="table-wrap" style="max-height:220px; overflow-y:auto; margin-bottom:12px;">
+                <table class="data-table">
+                    <thead><tr><th>Risk</th><th>Alert</th><th>URL</th></tr></thead>
+                    <tbody>
+                    {% for alert in scan_data.active_alerts.all[:10] %}
+                    <tr>
+                        <td><span class="badge {% if alert.risk == 'High' %}badge-danger{% elif alert.risk == 'Medium' %}badge-warning{% elif alert.risk == 'Low' %}badge-success{% else %}badge-info{% endif %}">{{ alert.risk }}</span></td>
+                        <td>{{ alert.alert[:38] }}</td>
+                        <td class="mono">{{ alert.url[:28] }}</td>
+                    </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% endif %}
+            <div class="btn-row">
+                <a href="{{ url_for('active') }}" class="btn btn-danger" style="flex:1;" data-scan-action data-running-label="Running active scan…"><span data-scan-label>⚡ Run Active Scan</span></a>
+                <a href="{{ url_for('report') }}" class="btn btn-ghost" style="flex:1;">⬇ Download Report</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- RIGHT: extra modules -->
+    <div>
+        <div class="card" id="proxy">
+            <div class="card-header"><div class="card-title"><div class="card-icon icon-purple">🔀</div> Proxy / Intercept</div></div>
+            <p class="card-desc">Intercept HTTP requests between browser and target.</p>
+            {% if scan_data.proxy_done %}<div class="alert-banner success">✓ {{ scan_data.proxy_requests|length }} requests intercepted</div>{% endif %}
+            {% if scan_data.proxy_done %}
+            <div class="table-wrap" style="max-height:160px; overflow-y:auto; margin-bottom:12px;">
+                <table class="data-table">
+                    <thead><tr><th>Method</th><th>URL</th><th>Status</th></tr></thead>
+                    <tbody>
+                    {% for r in scan_data.proxy_requests[:8] %}
+                    <tr><td>{{ r.method }}</td><td class="mono">{{ r.url }}</td><td>{{ r.status_code }}</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% endif %}
+            <a href="{{ url_for('proxy') }}" class="btn btn-ghost btn-full" data-scan-action data-running-label="Fetching…"><span data-scan-label>View Intercepted Traffic</span></a>
+        </div>
+
+        <div class="card" id="fuzz">
+            <div class="card-header"><div class="card-title"><div class="card-icon icon-red">🎯</div> Fuzzing</div></div>
+            <p class="card-desc">Sends crafted payloads — SQLi, XSS, Path Traversal.</p>
+            {% if scan_data.fuzz_done %}<div class="alert-banner success">✓ {{ scan_data.fuzz_results|length }} tests run</div>{% endif %}
+            {% if scan_data.fuzz_done %}
+            <div class="table-wrap" style="max-height:160px; overflow-y:auto; margin-bottom:12px;">
+                <table class="data-table">
+                    <thead><tr><th>Type</th><th>Payload</th><th>Result</th></tr></thead>
+                    <tbody>
+                    {% for r in scan_data.fuzz_results[:8] %}
+                    <tr>
+                        <td>{{ r.type }}</td>
+                        <td class="mono">{{ r.payload[:25] }}</td>
+                        <td><span class="badge {% if 'REFLECTED' in r.result %}badge-danger{% else %}badge-success{% endif %}">{{ r.result }}</span></td>
+                    </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% endif %}
+            <a href="{{ url_for('fuzz') }}" class="btn btn-danger btn-full" data-scan-action data-running-label="Fuzzing…"><span data-scan-label>Run Fuzzing</span></a>
+        </div>
+
+        <div class="card" id="auth">
+            <div class="card-header"><div class="card-title"><div class="card-icon icon-purple">🔐</div> Authentication Testing</div></div>
+            <p class="card-desc">Test credentials — valid, invalid, injection attacks.</p>
+            {% if scan_data.auth_done %}<div class="alert-banner success">✓ {{ scan_data.auth_results|length }} tests run</div>{% endif %}
+            {% if scan_data.auth_done %}
+            <div class="table-wrap" style="max-height:160px; overflow-y:auto; margin-bottom:12px;">
+                <table class="data-table">
+                    <thead><tr><th>User</th><th>Expected</th><th>Result</th></tr></thead>
+                    <tbody>
+                    {% for r in scan_data.auth_results[:8] %}
+                    <tr>
+                        <td>{{ r.username }}</td>
+                        <td>{{ r.expected }}</td>
+                        <td><span class="badge {% if 'UNEXPECTED' in r.result %}badge-danger{% else %}badge-success{% endif %}">{{ r.result }}</span></td>
+                    </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% endif %}
+            <a href="{{ url_for('auth') }}" class="btn btn-ghost btn-full" data-scan-action data-running-label="Testing auth…"><span data-scan-label>Run Auth Test</span></a>
+        </div>
+
+        <div class="card" id="api">
+            <div class="card-header"><div class="card-title"><div class="card-icon icon-gray">🔌</div> API Scan</div></div>
+            <p class="card-desc">Scan all API endpoints for exposure and issues.</p>
+            {% if scan_data.api_done %}<div class="alert-banner success">✓ {{ scan_data.api_results|length }} endpoints tested</div>{% endif %}
+            {% if scan_data.api_done %}
+            <div class="table-wrap" style="max-height:160px; overflow-y:auto; margin-bottom:12px;">
+                <table class="data-table">
+                    <thead><tr><th>Endpoint</th><th>Method</th><th>Risk</th></tr></thead>
+                    <tbody>
+                    {% for r in scan_data.api_results[:8] %}
+                    <tr>
+                        <td class="mono">{{ r.url[:30] }}</td>
+                        <td>{{ r.method }}</td>
+                        <td><span class="badge {% if 'EXPOSED' in r.accessible %}badge-warning{% else %}badge-success{% endif %}">{{ r.accessible }}</span></td>
+                    </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% endif %}
+            <a href="{{ url_for('api_scan') }}" class="btn btn-ghost btn-full" data-scan-action data-running-label="Scanning API…"><span data-scan-label>Run API Scan</span></a>
+        </div>
+
+        <div class="card">
+            <div class="card-header"><div class="card-title"><div class="card-icon icon-green">📄</div> Next Steps</div></div>
+            <div style="display:flex; flex-direction:column; gap:10px;">
+                <a href="{{ url_for('vulnerabilities') }}" class="btn btn-ghost btn-full">View Vulnerabilities →</a>
+                <a href="{{ url_for('risk_assessment') }}" class="btn btn-ghost btn-full">View Risk Assessment →</a>
+                <a href="{{ url_for('remediation') }}" class="btn btn-ghost btn-full">View Remediation Guide →</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

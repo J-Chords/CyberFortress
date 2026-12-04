@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Settings{% endblock %}
+{% block page_title %}Settings{% endblock %}
+
+{% block content %}
+<p class="page-lede">Configuration that actively controls CarlScan's ZAP connection and default scan target.</p>
+
+{% if message %}<div class="alert-banner success">{{ message }}</div>{% endif %}
+{% if error %}<div class="alert-banner danger">{{ error }}</div>{% endif %}
+
+<div class="card" style="max-width:640px;">
+    <div class="card-header"><div class="card-title"><div class="card-icon icon-blue">📡</div> ZAP Connection</div></div>
+    <form method="POST">
+        <div class="form-row">
+            <div class="form-group">
+                <label class="form-label" for="zap_host">ZAP Host</label>
+                <input class="form-input mono" type="text" id="zap_host" name="zap_host" value="{{ zap_host }}">
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="zap_port">ZAP Port</label>
+                <input class="form-input mono" type="text" id="zap_port" name="zap_port" value="{{ zap_port }}">
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label" for="default_target">Default Target URL</label>
+            <input class="form-input mono" type="text" id="default_target" name="default_target" value="{{ default_target }}">
+            <div class="form-hint">Used as the pre-filled target when starting a New Scan.</div>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Save Settings</button>
+    </form>
+</div>
+
+<div class="card" style="max-width:640px;">
+    <div class="card-header"><div class="card-title"><div class="card-icon icon-gray">📄</div> Report Preferences</div></div>
+    <p class="card-desc">Reports are written to the local <span class="mono">reports/</span> folder in HTML and JSON formats. XML export is available only while ZAP is connected.</p>
+</div>
+
+<div class="card" style="max-width:640px;">
+    <div class="card-header"><div class="card-title"><div class="card-icon icon-purple">🎨</div> Appearance</div></div>
+    <p class="card-desc">Choose how CarlScan looks on this device. Applies immediately and is remembered on this browser for future visits.</p>
+    <div class="radio-cards" style="grid-template-columns: 1fr 1fr;">
+        <label class="radio-card">
+            <input type="radio" name="theme_choice" value="light" data-theme-radio>
+            <div class="radio-card-inner">
+                <span class="radio-dot"></span>
+                <div>
+                    <div class="radio-title">☀ Light</div>
+                    <div class="radio-sub">Default — bright, high-contrast</div>
+                </div>
+            </div>
+        </label>
+        <label class="radio-card">
+            <input type="radio" name="theme_choice" value="dark" data-theme-radio>
+            <div class="radio-card-inner">
+                <span class="radio-dot"></span>
+                <div>
+                    <div class="radio-title">🌙 Dark</div>
+                    <div class="radio-sub">Low-light cybersecurity theme</div>
+                </div>
+            </div>
+        </label>
+    </div>
+</div>
+{% endblock %}

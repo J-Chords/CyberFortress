@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}About{% endblock %}
+{% block page_title %}About CarlScan{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width:760px;">
+    <div class="card-header"><div class="card-title"><div class="card-icon icon-blue">🛡️</div> CarlScan</div></div>
+    <p style="line-height:1.8; color:var(--txt2);">
+        CarlScan is a web-based vulnerability assessment platform designed to automate web application
+        security scanning, findings analysis, risk assessment, remediation guidance, history tracking,
+        comparison, and security reporting.
+    </p>
+</div>
+
+<div class="card" style="max-width:760px; border-color: rgba(239,68,68,0.3);">
+    <div class="card-header"><div class="card-title" style="color:var(--danger);"><div class="card-icon icon-red">⚠</div> Authorized Use Only</div></div>
+    <p style="line-height:1.8; color:var(--txt2);">
+        Scans should only be performed on applications you own or are explicitly authorized to test.
+        Unauthorized scanning of third-party systems may be illegal. CarlScan is intended for educational
+        and authorized security-testing purposes.
+    </p>
+</div>
+
+<div class="card" style="max-width:760px;">
+    <div class="card-header"><div class="card-title"><div class="card-icon icon-purple">⚙</div> Scanning Engine</div></div>
+    <p style="line-height:1.8; color:var(--txt2);">
+        CarlScan uses <strong>OWASP ZAP</strong> as its underlying scanning engine for spidering, passive
+        analysis, and active vulnerability scanning. Risk scoring, remediation guidance, and reporting are
+        provided by CarlScan on top of the raw findings ZAP returns.
+    </p>
+</div>
+
+<div class="card" style="max-width:760px;">
+    <div class="card-header"><div class="card-title"><div class="card-icon icon-gray">📄</div> Third-Party Attribution</div></div>
+    <p style="line-height:1.8; color:var(--txt2);">
+        OWASP ZAP is a trademark of the OWASP Foundation, used here under its open-source license terms.
+        This project is not affiliated with or endorsed by the OWASP Foundation.
+    </p>
+</div>
+{% endblock %}

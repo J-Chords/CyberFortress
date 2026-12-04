@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Scan progress — CyberFortress{% endblock %}
+{% block page_heading %}Assessment progress{% endblock %}
+{% block content %}
+{% set live = assessment and scan_runtime.running and scan_runtime.assessment_id == assessment.assessment_id %}
+<section class="page-intro">
+  <div>
+    <h2>{{ assessment.application_name if assessment else 'No assessment configured' }}</h2>
+    <p>{{ assessment.assessment_id if assessment else 'Prepare an authorised assessment first.' }}</p>
+  </div>
+  {% if assessment and not live %}
+    {% if assessment.status == 'Ready' %}
+    <form action="{{ url_for('start_scan') }}" method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="button primary" type="submit">Start authorised assessment</button>
+    </form>
+    {% elif assessment.status in ['Failed','Timed Out'] %}
+      <a class="button secondary" href="{{ url_for('new_scan', retry=assessment.assessment_id) }}">Prepare retry</a>
+    {% endif %}
+  {% endif %}
+</section>
+{% if assessment %}
+  <div class="readiness-strip">
+    <span><b>Target</b>{{ assessment.target_url }}</span>
+    <span><b>Profile</b>{{ 'Quick' if assessment.profile == 'passive' else assessment.profile|title }}</span>
+    <span><b>Lab state</b>{{ assessment.lab_state|title }}</span>
+    <span><b>Status</b><i data-runtime-status>{{ 'Running' if live else assessment.status }}</i></span>
+  </div>
+  {% if assessment.error_message and not live %}
+    <p class="notice error" role="status">{{ assessment.error_message }}</p>
+  {% endif %}
+  <section class="card" {% if live %}data-progress-panel data-status-url="{{ url_for('scan_status_api') }}"{% endif %}>
+    {% if live %}<p data-runtime-message role="status">{{ scan_runtime.message }}</p>{% endif %}
+    <ol class="stage-list">
+      {% for key, label, module in [
+        ('target-readiness', 'Target readiness', ''),
+        ('discovery', 'Discovery / Spider', 'spider'),
+        ('passive-analysis', 'Passive Analysis', 'passive'),
+        ('active-assessment', 'Active Assessment', 'active'),
+        ('findings-collection', 'Findings Collection', ''),
+        ('report-availability', 'Report Availability', '')] %}
+      {% if module and not assessment.scanner[module] %}
+        {% set state = 'Skipped' %}
+      {% elif live %}
+        {% set state = scan_runtime.stages[key] %}
+      {% elif assessment.status == 'Completed' %}
+        {% set state = 'Completed' %}
+      {% elif key == assessment.stage %}
+        {% set state = assessment.status %}
+      {% else %}
+        {% set state = 'Not Started' if assessment.stage == 'target-readiness' else 'No saved status' %}
+      {% endif %}
+      <li data-stage="{{ key }}" data-state="{{ state }}">
+        <span>{{ loop.index }}</span><div><b>{{ label }}</b><small data-stage-state>{{ state }}</small></div>
+        <progress max="100" data-stage-progress aria-label="{{ label }}" hidden></progress>
+      </li>
+      {% endfor %}
+    </ol>
+  </section>
+  <div class="button-row">
+    <a class="button secondary" href="{{ url_for('settings') }}">Check service readiness</a>
+    <a class="button secondary" href="{{ url_for('vulnerabilities') }}">View findings</a>
+    <a class="button secondary" href="{{ url_for('reports') }}">Open reports</a>
+  </div>
+{% else %}
+  <div class="empty-state card"><p>Configure the authorised local target first.</p>
+    <a class="button primary" href="{{ url_for('new_scan') }}">Configure assessment</a>
+  </div>
+{% endif %}
+{% endblock %}

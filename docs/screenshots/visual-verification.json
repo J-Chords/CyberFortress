@@ -1,0 +1,434 @@
+{
+  "screenshots": [
+    "01-landing-light-1920x1080.png",
+    "02-dashboard-light-1920x1080.png",
+    "03-dashboard-dark-1920x1080.png",
+    "04-vulnerabilities-1920x1080.png",
+    "05-before-after-1920x1080.png",
+    "06-presentation-mode-1920x1080.png",
+    "07-security-lab-1920x1080.png"
+  ],
+  "responsive_checks": [
+    {
+      "theme": "light",
+      "size": "1366x768",
+      "page": "/",
+      "horizontal_overflow": false,
+      "visible_actions": 3
+    },
+    {
+      "theme": "light",
+      "size": "1366x768",
+      "page": "/dashboard",
+      "horizontal_overflow": false,
+      "visible_actions": 5
+    },
+    {
+      "theme": "light",
+      "size": "1366x768",
+      "page": "/new-scan",
+      "horizontal_overflow": false,
+      "visible_actions": 4
+    },
+    {
+      "theme": "light",
+      "size": "1366x768",
+      "page": "/vulnerabilities",
+      "horizontal_overflow": false,
+      "visible_actions": 3
+    },
+    {
+      "theme": "light",
+      "size": "1366x768",
+      "page": "/compare",
+      "horizontal_overflow": false,
+      "visible_actions": 4
+    },
+    {
+      "theme": "light",
+      "size": "1366x768",
+      "page": "/settings",
+      "horizontal_overflow": false,
+      "visible_actions": 5
+    },
+    {
+      "theme": "light",
+      "size": "1920x1080",
+      "page": "/",
+      "horizontal_overflow": false,
+      "visible_actions": 3
+    },
+    {
+      "theme": "light",
+      "size": "1920x1080",
+      "page": "/dashboard",
+      "horizontal_overflow": false,
+      "visible_actions": 5
+    },
+    {
+      "theme": "light",
+      "size": "1920x1080",
+      "page": "/new-scan",
+      "horizontal_overflow": false,
+      "visible_actions": 4
+    },
+    {
+      "theme": "light",
+      "size": "1920x1080",
+      "page": "/vulnerabilities",
+      "horizontal_overflow": false,
+      "visible_actions": 3
+    },
+    {
+      "theme": "light",
+      "size": "1920x1080",
+      "page": "/compare",
+      "horizontal_overflow": false,
+      "visible_actions": 4
+    },
+    {
+      "theme": "light",
+      "size": "1920x1080",
+      "page": "/settings",
+      "horizontal_overflow": false,
+      "visible_actions": 5
+    },
+    {
+      "theme": "light",
+      "size": "2560x1440",
+      "page": "/",
+      "horizontal_overflow": false,
+      "visible_actions": 3
+    },
+    {
+      "theme": "light",
+      "size": "2560x1440",
+      "page": "/dashboard",
+      "horizontal_overflow": false,
+      "visible_actions": 5
+    },
+    {
+      "theme": "light",
+      "size": "2560x1440",
+      "page": "/new-scan",
+      "horizontal_overflow": false,
+      "visible_actions": 4
+    },
+    {
+      "theme": "light",
+      "size": "2560x1440",
+      "page": "/vulnerabilities",
+      "horizontal_overflow": false,
+      "visible_actions": 3
+    },
+    {
+      "theme": "light",
+      "size": "2560x1440",
+      "page": "/compare",
+      "horizontal_overflow": false,
+      "visible_actions": 4
+    },
+    {
+      "theme": "light",
+      "size": "2560x1440",
+      "page": "/settings",
+      "horizontal_overflow": false,
+      "visible_actions": 5
+    },
+    {
+      "theme": "light",
+      "size": "768x1024",
+      "page": "/",
+      "horizontal_overflow": false,
+      "visible_actions": 3
+    },
+    {
+      "theme": "light",
+      "size": "768x1024",
+      "page": "/dashboard",
+      "horizontal_overflow": false,
+      "visible_actions": 5
+    },
+    {
+      "theme": "light",
+      "size": "768x1024",
+      "page": "/new-scan",
+      "horizontal_overflow": false,
+      "visible_actions": 4
+    },
+    {
+      "theme": "light",
+      "size": "768x1024",
+      "page": "/vulnerabilities",
+      "horizontal_overflow": false,
+      "visible_actions": 3
+    },
+    {
+      "theme": "light",
+      "size": "768x1024",
+      "page": "/compare",
+      "horizontal_overflow": false,
+      "visible_actions": 4
+    },
+    {
+      "theme": "light",
+      "size": "768x1024",
+      "page": "/settings",
+      "horizontal_overflow": false,
+      "visible_actions": 5
+    },
+    {
+      "theme": "light",
+      "size": "390x844",
+      "page": "/",
+      "horizontal_overflow": false,
+      "visible_actions": 2
+    },
+    {
+      "theme": "light",
+      "size": "390x844",
+      "page": "/dashboard",
+      "horizontal_overflow": false,
+      "visible_actions": 4
+    },
+    {
+      "theme": "light",
+      "size": "390x844",
+      "page": "/new-scan",
+      "horizontal_overflow": false,
+      "visible_actions": 3
+    },
+    {
+      "theme": "light",
+      "size": "390x844",
+      "page": "/vulnerabilities",
+      "horizontal_overflow": false,
+      "visible_actions": 2
+    },
+    {
+      "theme": "light",
+      "size": "390x844",
+      "page": "/compare",
+      "horizontal_overflow": false,
+      "visible_actions": 3
+    },
+    {
+      "theme": "light",
+      "size": "390x844",
+      "page": "/settings",
+      "horizontal_overflow": false,
+      "visible_actions": 4
+    },
+    {
+      "theme": "dark",
+      "size": "1366x768",
+      "page": "/",
+      "horizontal_overflow": false,
+      "visible_actions": 3
+    },
+    {
+      "theme": "dark",
+      "size": "1366x768",
+      "page": "/dashboard",
+      "horizontal_overflow": false,
+      "visible_actions": 5
+    },
+    {
+      "theme": "dark",
+      "size": "1366x768",
+      "page": "/new-scan",
+      "horizontal_overflow": false,
+      "visible_actions": 4
+    },
+    {
+      "theme": "dark",
+      "size": "1366x768",
+      "page": "/vulnerabilities",
+      "horizontal_overflow": false,
+      "visible_actions": 3
+    },
+    {
+      "theme": "dark",
+      "size": "1366x768",
+      "page": "/compare",
+      "horizontal_overflow": false,
+      "visible_actions": 4
+    },
+    {
+      "theme": "dark",
+      "size": "1366x768",
+      "page": "/settings",
+      "horizontal_overflow": false,
+      "visible_actions": 5
+    },
+    {
+      "theme": "dark",
+      "size": "1920x1080",
+      "page": "/",
+      "horizontal_overflow": false,
+      "visible_actions": 3
+    },
+    {
+      "theme": "dark",
+      "size": "1920x1080",
+      "page": "/dashboard",
+      "horizontal_overflow": false,
+      "visible_actions": 5
+    },
+    {
+      "theme": "dark",
+      "size": "1920x1080",
+      "page": "/new-scan",
+      "horizontal_overflow": false,
+      "visible_actions": 4
+    },
+    {
+      "theme": "dark",
+      "size": "1920x1080",
+      "page": "/vulnerabilities",
+      "horizontal_overflow": false,
+      "visible_actions": 3
+    },
+    {
+      "theme": "dark",
+      "size": "1920x1080",
+      "page": "/compare",
+      "horizontal_overflow": false,
+      "visible_actions": 4
+    },
+    {
+      "theme": "dark",
+      "size": "1920x1080",
+      "page": "/settings",
+      "horizontal_overflow": false,
+      "visible_actions": 5
+    },
+    {
+      "theme": "dark",
+      "size": "2560x1440",
+      "page": "/",
+      "horizontal_overflow": false,
+      "visible_actions": 3
+    },
+    {
+      "theme": "dark",
+      "size": "2560x1440",
+      "page": "/dashboard",
+      "horizontal_overflow": false,
+      "visible_actions": 5
+    },
+    {
+      "theme": "dark",
+      "size": "2560x1440",
+      "page": "/new-scan",
+      "horizontal_overflow": false,
+      "visible_actions": 4
+    },
+    {
+      "theme": "dark",
+      "size": "2560x1440",
+      "page": "/vulnerabilities",
+      "horizontal_overflow": false,
+      "visible_actions": 3
+    },
+    {
+      "theme": "dark",
+      "size": "2560x1440",
+      "page": "/compare",
+      "horizontal_overflow": false,
+      "visible_actions": 4
+    },
+    {
+      "theme": "dark",
+      "size": "2560x1440",
+      "page": "/settings",
+      "horizontal_overflow": false,
+      "visible_actions": 5
+    },
+    {
+      "theme": "dark",
+      "size": "768x1024",
+      "page": "/",
+      "horizontal_overflow": false,
+      "visible_actions": 3
+    },
+    {
+      "theme": "dark",
+      "size": "768x1024",
+      "page": "/dashboard",
+      "horizontal_overflow": false,
+      "visible_actions": 5
+    },
+    {
+      "theme": "dark",
+      "size": "768x1024",
+      "page": "/new-scan",
+      "horizontal_overflow": false,
+      "visible_actions": 4
+    },
+    {
+      "theme": "dark",
+      "size": "768x1024",
+      "page": "/vulnerabilities",
+      "horizontal_overflow": false,
+      "visible_actions": 3
+    },
+    {
+      "theme": "dark",
+      "size": "768x1024",
+      "page": "/compare",
+      "horizontal_overflow": false,
+      "visible_actions": 4
+    },
+    {
+      "theme": "dark",
+      "size": "768x1024",
+      "page": "/settings",
+      "horizontal_overflow": false,
+      "visible_actions": 5
+    },
+    {
+      "theme": "dark",
+      "size": "390x844",
+      "page": "/",
+      "horizontal_overflow": false,
+      "visible_actions": 2
+    },
+    {
+      "theme": "dark",
+      "size": "390x844",
+      "page": "/dashboard",
+      "horizontal_overflow": false,
+      "visible_actions": 4
+    },
+    {
+      "theme": "dark",
+      "size": "390x844",
+      "page": "/new-scan",
+      "horizontal_overflow": false,
+      "visible_actions": 3
+    },
+    {
+      "theme": "dark",
+      "size": "390x844",
+      "page": "/vulnerabilities",
+      "horizontal_overflow": false,
+      "visible_actions": 2
+    },
+    {
+      "theme": "dark",
+      "size": "390x844",
+      "page": "/compare",
+      "horizontal_overflow": false,
+      "visible_actions": 3
+    },
+    {
+      "theme": "dark",
+      "size": "390x844",
+      "page": "/settings",
+      "horizontal_overflow": false,
+      "visible_actions": 4
+    }
+  ],
+  "console_errors": []
+}

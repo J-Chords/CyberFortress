@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}CarlScan Security Lab{% endblock %}</title>
+<script>
+// Runs before first paint so the stored theme applies with no flash.
+// No stored preference (or any failure reading it) always falls back to light.
+(function () {
+    try {
+        var stored = localStorage.getItem('carlscan-lab-theme');
+        document.documentElement.dataset.theme = stored === 'dark' ? 'dark' : 'light';
+    } catch (e) { /* data-theme="light" from the static markup already applies */ }
+})();
+</script>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/lab.css') }}">
+</head>
+<body>
+<nav class="lab-nav">
+    <div class="lab-brand"><span class="dot"></span> CarlScan Security Lab</div>
+    <div class="lab-nav-right">
+        <div class="lab-links">
+            <a href="{{ url_for('home') }}" class="{{ 'active' if request.endpoint == 'home' }}">Home</a>
+            <a href="{{ url_for('login') }}" class="{{ 'active' if request.endpoint == 'login' }}">Login Lab</a>
+            <a href="{{ url_for('search') }}" class="{{ 'active' if request.endpoint == 'search' }}">Search Lab</a>
+            <a href="{{ url_for('comment') }}" class="{{ 'active' if request.endpoint == 'comment' }}">Comment Lab</a>
+        </div>
+        <button type="button" class="lab-theme-toggle" data-lab-theme-toggle title="Switch to dark mode" aria-label="Switch to dark mode">
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M4.2 4.2l1.8 1.8M18 18l1.8 1.8M2 12h2.5M19.5 12H22M4.2 19.8L6 18M18 6l1.8-1.8"/></svg>
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg>
+        </button>
+    </div>
+</nav>
+<div class="warning-banner">
+    ⚠ This application is intentionally vulnerable and must only be used in an isolated, authorized testing environment.
+</div>
+{% block content %}{% endblock %}
+<script src="{{ url_for('static', filename='js/lab.js') }}"></script>
+</body>
+</html>
